@@ -1,4 +1,4 @@
-name: APK
+name: ALFA AI
 on: workflow_dispatch
 jobs:
   build:
@@ -13,6 +13,26 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Turkce ve ALFA AI
+        run: |
+          cat > tr.py << 'PY'
+          def sub(path, old, new):
+              s = open(path, encoding='utf-8').read()
+              assert old in s, path + ': ' + old
+              open(path, 'w', encoding='utf-8').write(s.replace(old, new, 1))
+          i = 'src/locales/index.ts'
+          sub(i, "  en: {displayName: 'English (EN)'},", "  en: {displayName: 'English (EN)'},\n  tr: {displayName: 'Türkçe (TR)'},")
+          sub(i, "  en: languageRegistry.en.displayName,", "  en: languageRegistry.en.displayName,\n  tr: languageRegistry.tr.displayName,")
+          sub(i, "    case 'ar':", "    case 'tr':\n      return require('./tr.json');\n    case 'ar':")
+          sub(i, "  get ar(): Translations {", "  get tr(): Translations {\n    return getTranslations('tr');\n  },\n  get ar(): Translations {")
+          sub(i, "    en: require('dayjs/locale/en'),", "    en: require('dayjs/locale/en'),\n    tr: require('dayjs/locale/tr'),")
+          sub('src/store/UIStore.ts', "_language: AvailableLanguage = 'en';", "_language: AvailableLanguage = 'tr';")
+          sub('android/app/src/main/res/values/strings.xml', '>PocketPal<', '>ALFA AI<')
+          p = 'src/locales/tr.json'
+          s = open(p, encoding='utf-8').read().replace('PocketPal', 'ALFA AI')
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          python3 tr.py
       - run: npm install -g yarn && yarn install
       - name: Gecici ayar dosyalari
         run: |
