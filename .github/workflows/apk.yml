@@ -33,6 +33,18 @@ jobs:
           open(p, 'w', encoding='utf-8').write(s)
           PY
           python3 tr.py
+      - name: Logo
+        run: |
+          R=android/app/src/main/res
+          L=1000326733.png
+          for s in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            convert $L -resize ${s#*:}x${s#*:} $R/mipmap-${s%:*}/ic_launcher.png
+            cp $R/mipmap-${s%:*}/ic_launcher.png $R/mipmap-${s%:*}/ic_launcher_round.png
+          done
+          mkdir -p $R/drawable-nodpi
+          convert $L -resize 340x340 -background black -gravity center -extent 432x432 $R/drawable-nodpi/alfa_fg.png
+          sed -i -e 's#@drawable/ic_launcher_foreground#@drawable/alfa_fg#' -e 's#@color/ic_launcher_background#@android:color/black#' -e '/monochrome/d' $R/mipmap-anydpi-v26/*.xml
+          convert $L -resize 600x600 src/assets/pocketpal-dark-v2.png
       - run: npm install -g yarn && yarn install
       - name: Gecici ayar dosyalari
         run: |
